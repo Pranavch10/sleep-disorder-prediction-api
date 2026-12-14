@@ -1,28 +1,21 @@
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Literal
-from fastapi.middleware.cors import CORSMiddleware
+
 import joblib
 import pandas as pd
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 MODEL_PATH = Path(__file__).with_name("model_pipeline.joblib")
 models: dict = {}
 
-# Update these labels to match what 0 and 1 represent in your training target
 LABEL_MAP: dict[str, str] = {
     "0": "No Sleep Disorder",
     "1": "Sleep Disorder",
 }
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],  # Replace "*" with your actual frontend origin(s) in production
-    allow_credentials=False,
-    allow_methods=["POST", "GET", "OPTIONS"],
-    allow_headers=["*"],
-)
 
 class SleepInput(BaseModel):
     age: int = Field(..., ge=1, le=120)
@@ -54,6 +47,14 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Sleep Disorder Prediction API", lifespan=lifespan)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["POST", "GET", "OPTIONS"],
+    allow_headers=["*"],
+)
 
 
 @app.get("/")
